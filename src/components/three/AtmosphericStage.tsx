@@ -164,8 +164,8 @@ export default function AtmosphericStage() {
       />
 
       {/* Volumetric overhead light beam */}
-      <mesh position={[0, 1.8, -2.2]} rotation={[0.14, 0, 0]}>
-        <coneGeometry args={[4.4, 9.5, 40, 1, true]} />
+      <mesh position={[0, 2.1, -2.6]} rotation={[0.14, 0, 0]}>
+        <coneGeometry args={[5.4, 11.5, 44, 1, true]} />
         <shaderMaterial
           ref={coneMatRef}
           transparent
@@ -221,10 +221,10 @@ export default function AtmosphericStage() {
       {/* Floating Atmospheric Particles */}
       <points ref={particlesRef} geometry={particleGeo}>
         <pointsMaterial
-          size={0.045}
-          color="#9beeff"
+          size={0.052}
+          color="#a8f1ff"
           transparent
-          opacity={0.55}
+          opacity={0.62}
           sizeAttenuation
           depthWrite={false}
           blending={THREE.AdditiveBlending}

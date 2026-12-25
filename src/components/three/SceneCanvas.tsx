@@ -6,7 +6,7 @@ import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import SpatialHeadset from "./SpatialHeadset";
 import AtmosphericStage from "./AtmosphericStage";
-import { lerp, scrollState, smoothstep } from "@/lib/scrollState";
+import { clamp, lerp, scrollState, smoothstep } from "@/lib/scrollState";
 
 function CameraRig() {
   useFrame((state, rawDelta) => {
@@ -20,23 +20,37 @@ function CameraRig() {
       Math.min(dt * 7.5, 1)
     );
 
-    const isNarrow = state.size.width < 900;
-    const distBoost = isNarrow ? 3.2 : 0;
+    // Universal aspect-ratio framing so the headset fits cleanly on 21:9, 16:9, 4:3, 1:1, and 9:16
+    const aspect = state.size.width / Math.max(state.size.height, 1);
+    const fovRad = THREE.MathUtils.degToRad(36);
+    const tanHalfFov = Math.tan(fovRad / 2);
 
-    // Camera glides closer, orbits subtly, pulls back for exploded reveal, then leans into Final CTA
-    const heroZ = 6.9;
-    const revealZ = 6.2 + smoothstep(0.20, 0.36, p) * 1.15 - smoothstep(0.36, 0.48, p) * 1.1;
-    const experienceZ =
-      -smoothstep(0.64, 0.78, p) * 0.9 + smoothstep(0.84, 1.0, p) * 0.55;
+    const revealExplode =
+      smoothstep(0.16, 0.33, p) * (1 - smoothstep(0.45, 0.60, p));
+    const explodeAmount = scrollState.inspectExplode ? 1 : revealExplode;
 
-    const targetZ = Math.max(4.6, (heroZ + (revealZ - heroZ) + experienceZ) + distBoost);
+    // Target safe framing box (leaves luxurious breathing room for typography & edges)
+    const targetH = 5.4 + explodeAmount * 1.1;
+    const targetW = 5.8 + explodeAmount * 2.6;
+
+    const zForHeight = targetH / 2 / tanHalfFov;
+    const zForWidth = targetW / 2 / (tanHalfFov * Math.max(aspect, 0.38));
+    const baseZ = clamp(Math.max(zForHeight, zForWidth), 8.2, 20.5);
+
+    // Subtle cinematic camera dolly in/out across sections
+    const scrollDolly =
+      -smoothstep(0.64, 0.78, p) * 0.75 +
+      smoothstep(0.84, 1.0, p) * 0.45;
+
+    const targetZ = Math.max(7.2, baseZ + scrollDolly);
+    const wideFactor = clamp((aspect - 0.85) / 0.85, 0.25, 1);
     const targetX =
-      Math.sin(p * Math.PI * 1.6) * 0.55 +
-      (scrollState.reducedMotion ? 0 : scrollState.mouseX * 0.42);
+      Math.sin(p * Math.PI * 1.6) * 0.45 * wideFactor +
+      (scrollState.reducedMotion ? 0 : scrollState.mouseX * 0.38);
     const targetY =
-      0.35 +
-      Math.cos(p * Math.PI * 1.2) * 0.25 +
-      (scrollState.reducedMotion ? 0 : scrollState.mouseY * 0.26);
+      0.28 +
+      Math.cos(p * Math.PI * 1.2) * 0.20 +
+      (scrollState.reducedMotion ? 0 : scrollState.mouseY * 0.22);
 
     state.camera.position.x = lerp(state.camera.position.x, targetX, dt * 3.8);
     state.camera.position.y = lerp(state.camera.position.y, targetY, dt * 3.8);
@@ -78,13 +92,13 @@ export default function SceneCanvas() {
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 0.35, 6.9], fov: 36, near: 0.1, far: 45 }}
+        camera={{ position: [0, 0.28, 8.6], fov: 36, near: 0.1, far: 65 }}
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.12,
+          toneMappingExposure: 1.15,
         }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -94,7 +108,7 @@ export default function SceneCanvas() {
         }}
       >
         <color attach="background" args={["#050507"]} />
-        <fog attach="fog" args={["#050507", 11, 28]} />
+        <fog attach="fog" args={["#050507", 15, 42]} />
 
         <Suspense fallback={null}>
           {/* Custom Studio Softbox Reflections — zero external HDR download */}

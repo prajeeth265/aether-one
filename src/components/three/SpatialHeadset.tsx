@@ -366,20 +366,21 @@ export default function SpatialHeadset() {
 
     // Root transform choreographed cleanly across all 5 cinematic sections
     if (rootRef.current) {
-      // Horizontal shift gives typography room on desktop
-      const heroX = 0;
-      const revealX = 0.32 * smoothstep(0.18, 0.32, p) * (1 - smoothstep(0.44, 0.56, p));
-      const innoX = -0.82 * smoothstep(0.44, 0.55, p) * (1 - smoothstep(0.66, 0.76, p));
-      const expX = 0.0;
-      const ctaX = -1.18 * smoothstep(0.78, 0.94, p);
-      const isNarrow = state.size.width < 900;
-      const xScale = isNarrow ? 0.18 : 1.0;
+      const aspect = state.size.width / Math.max(state.size.height, 1);
+      // Smoothly reduce horizontal offsets as viewport narrows so product never clips off-edge
+      const wideFactor = clamp((aspect - 0.85) / 0.85, 0, 1);
 
-      const targetX = (heroX + revealX + innoX + expX + ctaX) * xScale;
+      const heroX = 0;
+      const revealX = 0.28 * smoothstep(0.18, 0.32, p) * (1 - smoothstep(0.44, 0.56, p));
+      const innoX = -0.85 * smoothstep(0.44, 0.55, p) * (1 - smoothstep(0.66, 0.76, p));
+      const expX = 0.0;
+      const ctaX = -1.15 * smoothstep(0.78, 0.94, p);
+
+      const targetX = (heroX + revealX + innoX + expX + ctaX) * wideFactor;
       const targetY =
-        -0.28 +
+        -0.22 +
         floatY +
-        smoothstep(0.20, 0.36, p) * 0.12 -
+        smoothstep(0.20, 0.36, p) * 0.10 -
         smoothstep(0.78, 0.94, p) * 0.06;
 
       // Progressive rotation across the whole story
@@ -389,18 +390,20 @@ export default function SpatialHeadset() {
         (scrollState.reducedMotion ? 0 : scrollState.mouseX * 0.28);
       const baseRotX =
         0.12 +
-        Math.sin(p * Math.PI * 1.7) * 0.18 +
-        (scrollState.reducedMotion ? 0 : -scrollState.mouseY * 0.16);
+        Math.sin(p * Math.PI * 1.7) * 0.16 +
+        (scrollState.reducedMotion ? 0 : -scrollState.mouseY * 0.14);
       const baseRotZ =
-        floatRotZ + Math.sin(p * Math.PI * 2) * 0.055;
+        floatRotZ + Math.sin(p * Math.PI * 2) * 0.05;
 
+      // Slightly smaller, sleeker cinematic scale that breathes on every aspect ratio
+      const aspectScale = clamp(0.68 + wideFactor * 0.10, 0.66, 0.78);
       const targetScale =
-        (isNarrow ? 0.72 : 1.0) *
+        aspectScale *
         (1.0 +
-          smoothstep(0.12, 0.28, p) * 0.08 -
-          smoothstep(0.28, 0.44, p) * 0.14 +
-          smoothstep(0.68, 0.84, p) * 0.18 -
-          smoothstep(0.86, 1.0, p) * 0.10);
+          smoothstep(0.12, 0.28, p) * 0.06 -
+          smoothstep(0.28, 0.44, p) * 0.10 +
+          smoothstep(0.68, 0.84, p) * 0.14 -
+          smoothstep(0.86, 1.0, p) * 0.08);
 
       rootRef.current.position.x = lerp(rootRef.current.position.x, targetX, dt * 4.2);
       rootRef.current.position.y = lerp(rootRef.current.position.y, targetY, dt * 4.2);
