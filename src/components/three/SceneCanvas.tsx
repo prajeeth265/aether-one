@@ -21,7 +21,7 @@ function CameraRig() {
     );
 
     const isNarrow = state.size.width < 900;
-    const distBoost = isNarrow ? 2.1 : 0;
+    const distBoost = isNarrow ? 3.2 : 0;
 
     // Camera glides closer, orbits subtly, pulls back for exploded reveal, then leans into Final CTA
     const heroZ = 6.9;

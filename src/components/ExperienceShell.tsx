@@ -131,8 +131,20 @@ export default function ExperienceShell() {
           trigger: el,
           start: "top center",
           end: "bottom center",
-          onEnter: () => setActiveSection(idx),
-          onEnterBack: () => setActiveSection(idx),
+          onEnter: () => {
+            setActiveSection(idx);
+            if (idx !== 1 && scrollState.inspectExplode) {
+              scrollState.inspectExplode = false;
+              setInspectExplode(false);
+            }
+          },
+          onEnterBack: () => {
+            setActiveSection(idx);
+            if (idx !== 1 && scrollState.inspectExplode) {
+              scrollState.inspectExplode = false;
+              setInspectExplode(false);
+            }
+          },
         });
       });
 
@@ -166,6 +178,10 @@ export default function ExperienceShell() {
   }, []);
 
   const handleNavigate = (id: string) => {
+    if (id !== "reveal" && scrollState.inspectExplode) {
+      scrollState.inspectExplode = false;
+      setInspectExplode(false);
+    }
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
@@ -359,7 +375,7 @@ export default function ExperienceShell() {
                 <div
                   key={spec.code}
                   data-reveal
-                  className="group rounded-2xl border border-white/10 bg-[#080b12]/62 p-4 backdrop-blur-xl transition-all duration-300 hover:border-[#00e5ff]/45 hover:bg-[#0c1220]/75"
+                  className="group rounded-2xl border border-white/12 bg-[#070a11]/82 p-4 backdrop-blur-2xl transition-all duration-300 hover:border-[#00e5ff]/45 hover:bg-[#0c1220]/88 sm:bg-[#080b12]/66"
                 >
                   <div className="flex items-baseline justify-between">
                     <span className="text-xs font-medium tracking-[0.12em] text-white uppercase">
